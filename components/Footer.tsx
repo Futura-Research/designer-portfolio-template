@@ -5,6 +5,10 @@ export default function Footer() {
   const links = socialLinks(site.social);
   const year = new Date().getFullYear();
 
+  /* Set large, a long address will wrap somewhere. Offering a break after the
+     @ means it wraps there rather than mid-word ("exampl / e.com"). */
+  const [mailbox, domain] = site.email.split("@");
+
   return (
     <footer id="contact" className="border-t border-line">
       <div className="u-shell py-[var(--spacing-section)]">
@@ -14,7 +18,14 @@ export default function Footer() {
           href={`mailto:${site.email}`}
           className="u-display mt-6 block text-[length:var(--text-h2)] break-words hyphens-none text-bone transition-opacity hover:opacity-60"
         >
-          {site.email}
+          {domain ? (
+            <>
+              {mailbox}@<wbr />
+              {domain}
+            </>
+          ) : (
+            site.email
+          )}
         </a>
 
         {links.length > 0 && (
