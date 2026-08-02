@@ -39,137 +39,152 @@
   --text-hero: clamp(2.5rem, 0.5rem + 8.5vw, 9.5rem);
 
   --spacing-gutter: clamp(1.25rem, 4vw, 4.5rem);
-  --spacing-section: clamp(5rem, 12vh, 11rem);
+  /* The floor is what a phone gets. 5rem top and bottom stacked to a 160px
+     void between every section on a small screen; 3.25rem still reads as a
+     deliberate break without the page feeling half empty. */
+  --spacing-section: clamp(3.25rem, 12vh, 11rem);
 }
 
 /* ==========================================================================
    Base
+
+   These live in @layer base on purpose. Unlayered CSS beats every Tailwind
+   layer regardless of specificity, so an unlayered `img { max-width: 100% }`
+   would silently override `max-w-none` on the one element that needs to be
+   wider than its container.
    ========================================================================== */
 
-* {
-  min-width: 0;
-}
+@layer base {
+  * {
+    min-width: 0;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
 
-body {
-  background-color: var(--color-ink);
-  color: var(--color-bone);
-  font-family: var(--font-body);
-  font-synthesis-weight: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
 
-::selection {
-  background: var(--color-bone);
-  color: var(--color-ink);
-}
+  ::selection {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-bone);
-  outline-offset: 3px;
-  border-radius: 1px;
-}
+  :focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
 
-/* Never let a wide element (image row, specimen table) scroll the page body */
-img,
-svg,
-video {
-  display: block;
-  max-width: 100%;
+  /* Keeps media from bursting its container by default. Anything that must be
+     wider (a deck spread inside a horizontal scroller) opts out with
+     `max-w-none`, which now works because this rule is layered. */
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
 }
 
 /* ==========================================================================
-   Typography primitives
+   Component primitives
+
+   In @layer components so a utility class in the markup can override them —
+   `class="u-prose text-[length:var(--text-body)]"` has to actually win.
    ========================================================================== */
 
-.u-display {
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
+@layer components {
+  .u-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
 
-.u-eyebrow {
-  font-size: var(--text-micro);
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--color-bone-3);
-}
+  .u-eyebrow {
+    font-size: var(--text-micro);
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-bone-3);
+  }
 
-/* Curator's wall label — the descriptor beside every plate.
-   Small caps title over an italic descriptor, as on a gallery hang. */
-.u-label-title {
-  font-size: var(--text-meta);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-bone);
-}
+  /* Curator's wall label — the descriptor beside every plate.
+     Small caps title over a quiet descriptor, as on a gallery hang. */
+  .u-label-title {
+    font-size: var(--text-meta);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+  }
 
-.u-label-caption {
-  font-size: var(--text-meta);
-  line-height: 1.5;
-  color: var(--color-bone-3);
-  text-wrap: pretty;
-}
+  .u-label-caption {
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    color: var(--color-bone-3);
+    text-wrap: pretty;
+  }
 
-.u-prose {
-  font-size: var(--text-lead);
-  line-height: 1.62;
-  color: var(--color-bone-2);
-  text-wrap: pretty;
-}
+  .u-prose {
+    font-size: var(--text-lead);
+    line-height: 1.62;
+    color: var(--color-bone-2);
+    text-wrap: pretty;
+  }
 
-.u-prose strong {
-  color: var(--color-bone);
-  font-weight: 500;
-}
+  .u-prose strong {
+    color: var(--color-bone);
+    font-weight: 500;
+  }
 
-/* Tabular hex readouts and counters stay aligned as values change */
-.u-numeric {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-}
+  /* Tabular hex readouts and counters stay aligned as values change */
+  .u-numeric {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
 
-/* ==========================================================================
-   Layout primitives
-   ========================================================================== */
+  .u-shell {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
 
-.u-shell {
-  width: 100%;
-  max-width: 96rem;
-  margin-inline: auto;
-  padding-inline: var(--spacing-gutter);
-}
+  .u-rule {
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    margin: 0;
+  }
 
-.u-rule {
-  border: 0;
-  border-top: 1px solid var(--color-line);
-  margin: 0;
-}
+  /* Anything genuinely wider than the viewport scrolls inside itself, so the
+     page body never scrolls sideways. */
+  .u-scroll-x {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-2) transparent;
+  }
 
-/* Anything genuinely wider than the viewport scrolls inside itself */
-.u-scroll-x {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line-2) transparent;
-}
+  .u-scroll-x::-webkit-scrollbar {
+    height: 4px;
+  }
 
-.u-scroll-x::-webkit-scrollbar {
-  height: 4px;
-}
-
-.u-scroll-x::-webkit-scrollbar-thumb {
-  background: var(--color-line-2);
+  .u-scroll-x::-webkit-scrollbar-thumb {
+    background: var(--color-line-2);
+  }
 }
 
 /* ==========================================================================
@@ -178,6 +193,9 @@ video {
    One reveal, one hover behaviour, nothing else. Scattered effects are what
    make a page feel machine-assembled; a single consistent gesture reads as
    art direction.
+
+   Left unlayered: the reveal must reliably hide content until observed, and
+   no utility class competes with these selectors.
    ========================================================================== */
 
 @keyframes u-rise {
@@ -209,9 +227,9 @@ video {
   }
 }
 
-/* Elements start hidden and are released by the IntersectionObserver in
-   components/Reveal.tsx adding [data-shown]. If JavaScript never runs, the
-   `no-js` guard below keeps everything visible. */
+/* Elements start hidden and are released by the observer in
+   components/RevealScript.tsx adding [data-shown]. If JavaScript never runs,
+   the `no-js` guard below keeps everything visible. */
 [data-reveal] {
   opacity: 0;
 }

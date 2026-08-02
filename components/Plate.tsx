@@ -1,3 +1,4 @@
+import { srcSetFor } from "@/lib/images";
 import type { Asset } from "@/lib/types";
 
 type Props = {
@@ -22,6 +23,7 @@ export default function Plate({
   title,
   caption,
   priority = false,
+  sizes,
   className = "",
 }: Props) {
   const label = title ?? asset.label;
@@ -35,6 +37,8 @@ export default function Plate({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={asset.src}
+          srcSet={srcSetFor(asset)}
+          sizes={sizes}
           width={asset.w}
           height={asset.h}
           alt={caption ? `${label}. ${caption}` : label}

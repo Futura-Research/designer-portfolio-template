@@ -3,6 +3,10 @@
   "role": "Graphic Designer",
   "email": "email@example.com",
   "location": "",
+  "credit": {
+    "label": "Built with the Futura Research template",
+    "url": "http://futura-research.com/"
+  },
   "tagline": "Write a one-line tagline that captures what you do and how you do it, in plain words.",
   "intro": [
     "Introduce yourself here — start with your name, your discipline and the kind of designer you are. Two or three sentences that bring together how you approach concept development, typography, colour, imagery and composition, so a first-time visitor understands your visual point of view right away.",
@@ -14,12 +18,30 @@
     "Summarise what this portfolio includes — for example cover artwork and music identities, hospitality design, property campaigns and digital-platform communication. Close with the objective that ties it together: understand the idea, define the visual language and extend it consistently across every format."
   ],
   "services": [
-    { "title": "Cover Artwork", "body": "Single, EP and album artwork designed around an artist's sound and identity." },
-    { "title": "Campaign Design", "body": "Cohesive design systems for posters, social media and launch campaigns." },
-    { "title": "Editorial & Presentation Design", "body": "Clear, well-organised layouts for brochures, catalogues and presentations." },
-    { "title": "Brand & Visual Identity", "body": "Typography, colour and imagery developed into a consistent visual language." },
-    { "title": "Promotional & Social Design", "body": "Adaptable campaign assets built for clear, consistent communication." },
-    { "title": "Print Design", "body": "Menus, brochures and promotional materials prepared for print production." }
+    {
+      "title": "Cover Artwork",
+      "body": "Single, EP and album artwork designed around an artist's sound and identity."
+    },
+    {
+      "title": "Campaign Design",
+      "body": "Cohesive design systems for posters, social media and launch campaigns."
+    },
+    {
+      "title": "Editorial & Presentation Design",
+      "body": "Clear, well-organised layouts for brochures, catalogues and presentations."
+    },
+    {
+      "title": "Brand & Visual Identity",
+      "body": "Typography, colour and imagery developed into a consistent visual language."
+    },
+    {
+      "title": "Promotional & Social Design",
+      "body": "Adaptable campaign assets built for clear, consistent communication."
+    },
+    {
+      "title": "Print Design",
+      "body": "Menus, brochures and promotional materials prepared for print production."
+    }
   ],
   "social": {
     "instagram": "",

@@ -1,5 +1,6 @@
 import ChromaticIndex from "@/components/ChromaticIndex";
 import ProjectCard from "@/components/ProjectCard";
+import { srcSetFor } from "@/lib/images";
 import {
   assetCount,
   assets,
@@ -181,6 +182,8 @@ export default function Home() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset.src}
+                    srcSet={srcSetFor(asset)}
+                    sizes="(min-width: 1024px) 22vw, 45vw"
                     width={asset.w}
                     height={asset.h}
                     alt=""

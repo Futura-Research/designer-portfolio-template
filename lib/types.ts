@@ -13,11 +13,18 @@ export type Service = {
   body: string;
 };
 
+/** Attribution shown in the footer colophon. Omit the field to hide it. */
+export type Credit = {
+  label: string;
+  url: string;
+};
+
 export type Site = {
   name: string;
   role: string;
   email: string;
   location?: string;
+  credit?: Credit;
   tagline: string;
   intro: string[];
   about: string[];
@@ -84,6 +91,10 @@ export type Asset = {
   label: string;
   /** Dominant colour, shown while the file loads so the grid never flashes. */
   dom?: string;
+  /** 800px-edge variant, so phones do not download the full-size file. */
+  sm?: string;
+  /** Real pixel width of `sm` — srcset descriptors must be true widths. */
+  smW?: number;
 };
 
 export type AssetCategory = "cover" | "mood" | "app" | "deck";

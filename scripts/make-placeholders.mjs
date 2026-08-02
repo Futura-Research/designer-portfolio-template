@@ -31,6 +31,27 @@ function darken(hex, factor) {
   return { r, g, b };
 }
 
+// Writes one tiny flat-colour placeholder for a manifest `src` (or `sm`)
+// path. Both share the same `w`/`h` aspect ratio (the small variant is just
+// a downsized copy of the full image), so a single aspect ratio suffices for
+// scaling either down to MAX_EDGE.
+async function writePlaceholder(src, w, h, dom) {
+  const rel = src.replace(/^\/work\//, '');
+  const outPath = path.join(PLACEHOLDERS_ROOT, rel);
+  await fs.mkdir(path.dirname(outPath), { recursive: true });
+
+  const scale = MAX_EDGE / Math.max(w, h);
+  const outW = Math.max(1, Math.round(w * scale));
+  const outH = Math.max(1, Math.round(h * scale));
+  const { r, g, b } = darken(dom, DARKEN_FACTOR);
+
+  await sharp({
+    create: { width: outW, height: outH, channels: 3, background: { r, g, b } },
+  })
+    .webp({ quality: 40, effort: 5 })
+    .toFile(outPath);
+}
+
 async function main() {
   const raw = await fs.readFile(MANIFEST_PATH, 'utf8');
   const manifest = JSON.parse(raw);
@@ -39,22 +60,13 @@ async function main() {
   for (const slug of Object.keys(manifest)) {
     for (const category of Object.keys(manifest[slug])) {
       for (const entry of manifest[slug][category]) {
-        const rel = entry.src.replace(/^\/work\//, '');
-        const outPath = path.join(PLACEHOLDERS_ROOT, rel);
-        await fs.mkdir(path.dirname(outPath), { recursive: true });
-
-        const scale = MAX_EDGE / Math.max(entry.w, entry.h);
-        const w = Math.max(1, Math.round(entry.w * scale));
-        const h = Math.max(1, Math.round(entry.h * scale));
-        const { r, g, b } = darken(entry.dom, DARKEN_FACTOR);
-
-        await sharp({
-          create: { width: w, height: h, channels: 3, background: { r, g, b } },
-        })
-          .webp({ quality: 40, effort: 5 })
-          .toFile(outPath);
-
+        await writePlaceholder(entry.src, entry.w, entry.h, entry.dom);
         count += 1;
+
+        if (entry.sm) {
+          await writePlaceholder(entry.sm, entry.w, entry.h, entry.dom);
+          count += 1;
+        }
       }
     }
   }

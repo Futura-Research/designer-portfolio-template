@@ -69,6 +69,14 @@ const WEBP_OPTIONS = { quality: 80, effort: 5 };
 const MAX_EDGE = 1600;
 const IMAGE_EXT_RE = /\.(png|jpe?g)$/i;
 
+// Small responsive variant: same quality settings as the full-size WebP, but
+// capped at this longest edge. Filename is the full-size filename with
+// `-800` inserted before the extension. Skipped entirely (no file, no
+// manifest fields) when the full-size output is already at or under this,
+// since that would just be a same-size duplicate of the full image.
+const SMALL_MAX_EDGE = 800;
+const SMALL_SUFFIX = '-800';
+
 // ---------------------------------------------------------------------------
 // PREFIX_ALIASES — optional overrides for the automatically-derived project
 // slug (see step 3 above). Keys are the slug the naming convention would
@@ -238,6 +246,13 @@ async function dominantColorHex(image) {
   return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
+// Full-size filename -> small-variant filename, by inserting SMALL_SUFFIX
+// before the extension (`foo.webp` -> `foo-800.webp`).
+function smallVariantPath(outPath) {
+  const ext = path.extname(outPath);
+  return `${outPath.slice(0, -ext.length)}${SMALL_SUFFIX}${ext}`;
+}
+
 async function convertOne(sourcePath, outPath) {
   await fs.mkdir(path.dirname(outPath), { recursive: true });
   const image = sharp(sourcePath);
@@ -247,7 +262,19 @@ async function convertOne(sourcePath, outPath) {
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
     .webp(WEBP_OPTIONS)
     .toFile(outPath);
-  return { w: info.width, h: info.height, dom };
+
+  let small = null;
+  if (Math.max(info.width, info.height) > SMALL_MAX_EDGE) {
+    const smallOutPath = smallVariantPath(outPath);
+    const smallInfo = await image
+      .clone()
+      .resize({ width: SMALL_MAX_EDGE, height: SMALL_MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+      .webp(WEBP_OPTIONS)
+      .toFile(smallOutPath);
+    small = { src: smallOutPath, w: smallInfo.width, h: smallInfo.height };
+  }
+
+  return { w: info.width, h: info.height, dom, small };
 }
 
 // ---------------------------------------------------------------------------
@@ -366,18 +393,24 @@ async function main() {
     seenOutputs.add(outPath);
 
     try {
-      const { w, h, dom } = await convertOne(job.sourcePath, outPath);
+      const { w, h, dom, small } = await convertOne(job.sourcePath, outPath);
 
-      manifest[job.slug] ??= {};
-      manifest[job.slug][job.category] ??= [];
-      manifest[job.slug][job.category].push({
+      const entry = {
         src: webSrc,
         w,
         h,
         key: `${job.nn}-${job.nameSlug}`,
         label: job.label,
         dom,
-      });
+      };
+      if (small) {
+        entry.sm = webSrc.replace(/\.webp$/, `${SMALL_SUFFIX}.webp`);
+        entry.smW = small.w;
+      }
+
+      manifest[job.slug] ??= {};
+      manifest[job.slug][job.category] ??= [];
+      manifest[job.slug][job.category].push(entry);
 
       processed += 1;
       process.stdout.write(`\r  converted ${processed}/${jobs.length}`);

@@ -14,6 +14,7 @@ import {
   wall,
 } from "@/lib/content";
 import { specimenClassNames } from "@/lib/fonts";
+import { srcSetFor } from "@/lib/images";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -133,6 +134,8 @@ export default async function ProjectPage({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={hero.src}
+              srcSet={srcSetFor(hero)}
+              sizes="92vw"
               width={hero.w}
               height={hero.h}
               alt={`${project.title} — ${hero.label}`}
@@ -278,13 +281,18 @@ export default async function ProjectPage({
               </span>
             </div>
 
-            <div className="mt-12 grid items-start gap-x-[clamp(1rem,2.5vw,2.5rem)] gap-y-[clamp(2.5rem,5vw,4.5rem)] sm:grid-cols-2 lg:grid-cols-3">
+            {/* Two columns from the smallest screen up. A mood board is a
+                board — one plate per phone screen turns nine images into nine
+                screens of scrolling and loses the comparison the grid exists
+                to make. */}
+            <div className="mt-10 grid grid-cols-2 items-start gap-x-[clamp(0.75rem,2.5vw,2.5rem)] gap-y-[clamp(1.75rem,5vw,4.5rem)] sm:mt-12 lg:grid-cols-3">
               {plates.map((asset) => (
                 <div key={asset.src} data-reveal>
                   <Plate
                     asset={asset}
                     title={asset.plate?.title}
                     caption={asset.plate?.caption}
+                    sizes="(min-width: 1024px) 30vw, 45vw"
                   />
                 </div>
               ))}
@@ -306,10 +314,10 @@ export default async function ProjectPage({
               </span>
             </div>
 
-            <div className="mt-12 grid items-start gap-x-[clamp(1rem,2.5vw,2.5rem)] gap-y-[clamp(2.5rem,5vw,4.5rem)] sm:grid-cols-2">
+            <div className="mt-10 grid grid-cols-2 items-start gap-x-[clamp(0.75rem,2.5vw,2.5rem)] gap-y-[clamp(1.75rem,5vw,4.5rem)] sm:mt-12">
               {applications.map((asset) => (
                 <div key={asset.src} data-reveal>
-                  <Plate asset={asset} />
+                  <Plate asset={asset} sizes="(min-width: 640px) 45vw, 45vw" />
                 </div>
               ))}
             </div>
@@ -323,13 +331,36 @@ export default async function ProjectPage({
       {deck.length > 0 && (
         <section className="border-t border-line py-[var(--spacing-section)]">
           <div className="u-shell">
-            <h2 className="u-eyebrow border-b border-line pb-6">
-              Presentation spreads
-            </h2>
-            <div className="mt-12 flex flex-col gap-[clamp(1.5rem,4vw,3rem)]">
+            <div className="flex items-baseline justify-between gap-6 border-b border-line pb-6">
+              <h2 className="u-eyebrow">Presentation spreads</h2>
+              <span className="u-eyebrow lg:hidden">Scroll to read →</span>
+            </div>
+
+            {/* These are full deck pages: a 1600×900 spread squeezed into a
+                350px phone renders its captions at about three pixels. Below
+                the large breakpoint each spread keeps a readable width and
+                pans sideways inside its own scroller, so the page itself
+                never scrolls horizontally. */}
+            <div className="mt-10 flex flex-col gap-[clamp(1.5rem,4vw,3rem)] sm:mt-12">
               {deck.map((asset) => (
-                <div key={asset.src} data-reveal>
-                  <Plate asset={asset} title="" caption="" />
+                <div
+                  key={asset.src}
+                  data-reveal
+                  className="u-scroll-x -mx-[var(--spacing-gutter)] px-[var(--spacing-gutter)] lg:mx-0 lg:px-0"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={asset.src}
+                    srcSet={srcSetFor(asset)}
+                    width={asset.w}
+                    height={asset.h}
+                    alt={`${project.title} — presentation spread`}
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(min-width: 1024px) 90vw, 1150px"
+                    style={{ backgroundColor: asset.dom }}
+                    className="h-auto w-[1150px] max-w-none lg:w-full"
+                  />
                 </div>
               ))}
             </div>

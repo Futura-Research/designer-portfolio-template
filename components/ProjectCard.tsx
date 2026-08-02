@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { heroAsset } from "@/lib/content";
+import { srcSetFor } from "@/lib/images";
 import type { Project } from "@/lib/types";
 
 /**
@@ -31,6 +32,8 @@ export default function ProjectCard({
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={asset.src}
+              srcSet={srcSetFor(asset)}
+              sizes="(min-width: 1024px) 46vw, 92vw"
               width={asset.w}
               height={asset.h}
               alt={`${project.title} — ${project.discipline}`}
