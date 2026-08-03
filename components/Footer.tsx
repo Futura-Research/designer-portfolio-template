@@ -12,7 +12,7 @@ export default function Footer() {
   return (
     <footer id="contact" className="border-t border-line">
       <div className="u-shell py-[var(--spacing-section)]">
-        <p className="u-eyebrow">Available for commissions</p>
+        <p className="u-eyebrow">Available for hire</p>
 
         <a
           href={`mailto:${site.email}`}

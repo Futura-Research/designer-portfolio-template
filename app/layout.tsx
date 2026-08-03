@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Reveal from "@/components/Reveal";
 import RevealScript from "@/components/RevealScript";
 import { site } from "@/lib/content";
 import { archivo, syne } from "@/lib/fonts";
@@ -40,7 +41,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`no-js ${syne.variable} ${archivo.variable}`}>
+    /* suppressHydrationWarning: the inline script below removes `no-js` from
+       this element before hydration, so its class list is expected to differ
+       from what the server rendered. */
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`no-js ${syne.variable} ${archivo.variable}`}
+    >
       <head>
         <RevealScript />
       </head>
@@ -54,6 +62,7 @@ export default function RootLayout({
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <Reveal />
       </body>
     </html>
   );

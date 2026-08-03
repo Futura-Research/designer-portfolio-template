@@ -228,10 +228,16 @@
 }
 
 /* Elements start hidden and are released by the observer in
-   components/RevealScript.tsx adding [data-shown]. If JavaScript never runs,
-   the `no-js` guard below keeps everything visible. */
+   components/Reveal.tsx adding [data-shown]. If JavaScript never runs, the
+   `no-js` guard below keeps everything visible. */
 [data-reveal] {
   opacity: 0;
+  /* Safety net for the case in between: scripting is enabled, so `no-js` was
+     removed, but hydration never completed — an extension blocked the bundle,
+     a runtime error, a flaky network. Without this the page would sit blank
+     forever. The observed rule below outranks it on specificity, so a normal
+     reveal still wins. */
+  animation: u-fade 0.4s 2.5s both;
 }
 
 [data-reveal][data-shown] {

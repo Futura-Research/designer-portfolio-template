@@ -83,7 +83,7 @@ export default function Home() {
           data-reveal
           style={{ ["--reveal-delay" as string]: "420ms" }}
         >
-          <ChromaticIndex entries={colours} />
+          <ChromaticIndex entries={colours} projectCount={projects.length} />
         </div>
       </section>
 

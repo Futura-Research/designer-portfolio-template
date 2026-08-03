@@ -14,10 +14,19 @@ type Entry = { hex: string; project: string; slug: string };
  * across how many projects) and the per-swatch readout is a pointer-only
  * enhancement.
  */
-export default function ChromaticIndex({ entries }: { entries: Entry[] }) {
+export default function ChromaticIndex({
+  entries,
+  projectCount,
+}: {
+  entries: Entry[];
+  /* The portfolio's total project count, passed in rather than counted from
+     `entries`. Deriving it here would report however many projects happen to
+     declare a palette — six of eight, here — which contradicts the figure in
+     the hero directly above it. */
+  projectCount: number;
+}) {
   const [active, setActive] = useState<number | null>(null);
   const current = active === null ? null : entries[active];
-  const projectCount = new Set(entries.map((e) => e.slug)).size;
 
   if (entries.length === 0) return null;
 
@@ -26,7 +35,7 @@ export default function ChromaticIndex({ entries }: { entries: Entry[] }) {
       <div
         className="flex h-9 w-full overflow-hidden sm:h-11"
         role="img"
-        aria-label={`Colour index: ${entries.length} colours specified across ${projectCount} projects.`}
+        aria-label={`Colour index: every one of the ${entries.length} colours specified across the portfolio.`}
         onPointerLeave={() => setActive(null)}
       >
         {entries.map((entry, i) => (
@@ -51,7 +60,9 @@ export default function ChromaticIndex({ entries }: { entries: Entry[] }) {
           {current ? current.project : `${entries.length} colours`}
         </span>
         <span aria-hidden="true" className="tracking-[0.12em] uppercase">
-          {current ? current.hex : `${projectCount} projects`}
+          {current
+            ? current.hex
+            : `${String(projectCount).padStart(2, "0")} projects`}
         </span>
       </div>
     </div>
